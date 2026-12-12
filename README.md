@@ -51,9 +51,19 @@ If you want to modify the code or build it yourself:
     -   (Optional) Change the model or customize the system prompt.
 2.  **Translate**:
     -   Paste text into the source box.
-    -   Click the **Translate** button (arrow icon).
+    -   Press **`Enter`** or **`⌘/Ctrl + Enter`** (or click the **Translate** button). Use **`Shift + Enter`** to insert a new line.
     -   Watch the translation stream in!
 3.  **History**:
     -   Click the **History** (clock icon) to view past translations.
     -   Click any item to load it back into the main view.
+
+## 📋 Changelog
+
+| Version | Date | Changes |
+| :--- | :--- | :--- |
+| **1.3.0** | 2026-12-12 | Add keyboard shortcuts (`Enter` and `⌘/Ctrl + Enter`) to trigger translation, with `Shift + Enter` for newlines, IME composition protection, and auto-focus. |
+| **1.2.1** | 2026-11-17 | Minimize model reasoning for faster translation and log first-token / total latency. |
+| **1.2.0** | 2026-11-17 | Add side-panel pin support, structured `<translation>` output parsing, and custom app icons. |
+| **1.1.0** | 2026-11-17 | Add three low-saturation color themes (Mist Blue, Sage Green, Dusty Rose) with automatic dark mode, and on-device **Gemini Nano** translation. |
+| **1.0.0** | 2025-11-29 | Initial release with Google Gemini & OpenAI streaming translation, custom model support, and local translation history. |
 
