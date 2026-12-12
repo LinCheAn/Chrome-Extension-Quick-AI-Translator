@@ -57,7 +57,7 @@ function App() {
       </header>
 
       <main className="flex-1 min-h-0">
-        <Translator />
+        <Translator isModalOpen={isSettingsOpen || isHistoryOpen} />
       </main>
 
       <Settings isOpen={isSettingsOpen} onClose={() => setIsSettingsOpen(false)} />

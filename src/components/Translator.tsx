@@ -7,7 +7,11 @@ import { parseTranslation } from '../lib/prompt';
 import { clearResumeFlag, shouldResumeTranslation } from '../lib/pin';
 import { ArrowDown, Loader2, Copy, Check, X } from 'lucide-react';
 
-export const Translator: React.FC = () => {
+interface TranslatorProps {
+    isModalOpen?: boolean;
+}
+
+export const Translator: React.FC<TranslatorProps> = ({ isModalOpen = false }) => {
     const {
         provider, apiKey, openaiApiKey, model, customPrompt,
         sourceText, translatedText, isTranslating: isLoading,
@@ -90,6 +94,47 @@ export const Translator: React.FC = () => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
+    const handleTranslateRef = useRef(handleTranslate);
+    handleTranslateRef.current = handleTranslate;
+
+    useEffect(() => {
+        if (isModalOpen) return;
+
+        const onWindowKeyDown = (e: KeyboardEvent) => {
+            if (e.isComposing || e.keyCode === 229) return;
+            if (e.key !== 'Enter') return;
+
+            if (e.metaKey || e.ctrlKey) {
+                e.preventDefault();
+                handleTranslateRef.current();
+                return;
+            }
+
+            if (!e.shiftKey && !e.altKey) {
+                const target = e.target as HTMLElement | null;
+                if (target && target.closest('button, a, input, textarea, select, [role="button"]')) {
+                    return;
+                }
+                e.preventDefault();
+                handleTranslateRef.current();
+            }
+        };
+
+        window.addEventListener('keydown', onWindowKeyDown);
+        return () => window.removeEventListener('keydown', onWindowKeyDown);
+    }, [isModalOpen]);
+
+    const handleTextareaKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+        if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+        if (e.key !== 'Enter') return;
+
+        if (e.metaKey || e.ctrlKey || (!e.shiftKey && !e.altKey)) {
+            e.preventDefault();
+            e.stopPropagation();
+            handleTranslate();
+        }
+    };
+
     const copyToClipboard = async () => {
         if (!translatedText) return;
         await navigator.clipboard.writeText(translatedText);
@@ -121,12 +166,11 @@ export const Translator: React.FC = () => {
                     )}
                 </div>
                 <textarea
+                    autoFocus
                     value={sourceText}
                     onChange={(e) => setSourceText(e.target.value)}
-                    onKeyDown={(e) => {
-                        if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) handleTranslate();
-                    }}
-                    placeholder="Paste your text here..."
+                    onKeyDown={handleTextareaKeyDown}
+                    placeholder="Paste your text here… (Enter to translate, Shift+Enter for new line)"
                     className="flex-1 w-full px-3.5 py-3 text-sm leading-relaxed resize-none focus:outline-none bg-transparent text-ink placeholder:text-muted/60"
                 />
             </div>
@@ -136,7 +180,7 @@ export const Translator: React.FC = () => {
                 <button
                     onClick={handleTranslate}
                     disabled={!canTranslate}
-                    title="Translate (Ctrl/⌘ + Enter)"
+                    title="Translate (Enter or Ctrl/⌘ + Enter)"
                     className="inline-flex items-center gap-2 px-5 py-2 rounded-full text-sm font-medium bg-accent text-accent-fg hover:bg-accent-hover disabled:bg-subtle disabled:text-muted transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
                 >
                     {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <ArrowDown className="w-4 h-4" />}
